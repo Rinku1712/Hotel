@@ -1,0 +1,17 @@
+import {useState} from 'react';import {useParams,Link} from 'react-router-dom';import {Check} from 'lucide-react';
+import {PageHead,Sec,Btn,RoomCard,Title} from '../components/ui';import {ROOMS,I} from '../data/data';import {inr} from '../utils/format';
+export function Rooms(){const [f,setF]=useState('all');const [max,setMax]=useState(100000);
+ const list=ROOMS.filter(r=>(f==='all'||r.id===f)&&r.price<=max);
+ return <main><PageHead title="Rooms & Suites" sub="Four ways to stay, each with a view and a butler on call." img={I.r2}/><Sec>
+ <div className="flex flex-wrap gap-3 items-center mb-10">{[['all','All'],...ROOMS.map(r=>[r.id,r.name])].map(([k,l])=><button key={k} onClick={()=>setF(k)} className={`px-4 py-2 text-sm border ${f===k?'bg-charcoal text-white border-charcoal':'border-beige bg-white'}`}>{l}</button>)}
+ <select value={max} onChange={e=>setMax(+e.target.value)} className="field !w-auto ml-auto"><option value={100000}>Any price</option><option value={20000}>Up to ₹20,000</option><option value={40000}>Up to ₹40,000</option></select></div>
+ {list.length?<div className="grid gap-8">{list.map((r,i)=><RoomCard key={r.id} r={r} i={i}/>)}</div>:<p className="text-center py-20 text-charcoal/60">No rooms match these filters. <button className="text-gold underline" onClick={()=>{setF('all');setMax(100000)}}>Reset filters</button></p>}</Sec></main>}
+export function RoomDetails(){const {id}=useParams();const r=ROOMS.find(x=>x.id===id);const [n,setN]=useState(0);
+ if(!r)return <Sec className="pt-40 text-center"><h1 className="text-4xl">Room not found</h1><Btn to="/rooms" className="mt-6">Back to rooms</Btn></Sec>;
+ return <main><PageHead title={r.name} sub={r.desc} img={r.img}/><Sec><div className="grid lg:grid-cols-3 gap-12"><div className="lg:col-span-2">
+ <img src={r.gallery[n]} alt={r.name} className="w-full aspect-[16/10] object-cover"/><div className="grid grid-cols-3 gap-3 mt-3">{r.gallery.map((g,i)=><button key={i} onClick={()=>setN(i)} className={`border-2 ${i===n?'border-gold':'border-transparent'}`}><img src={g} alt="" className="aspect-[4/3] object-cover w-full"/></button>)}</div>
+ <h2 className="text-3xl mt-10 mb-4">Amenities</h2><ul className="grid sm:grid-cols-2 gap-3">{r.amenities.map(a=><li key={a} className="flex gap-2 items-center"><Check size={16} className="text-gold"/>{a}</li>)}</ul></div>
+ <aside className="bg-white p-8 h-fit lg:sticky top-28"><p className="font-serif text-4xl">{inr(r.price)}<span className="text-base text-charcoal/60"> / night</span></p>
+ <dl className="mt-6 text-sm divide-y divide-beige">{[['Size',r.size],['Capacity',`${r.guests} guests`],['Bed',r.bed],['Check-in','2:00 pm'],['Check-out','12:00 pm']].map(([a,b])=><div key={a} className="flex justify-between py-2.5"><dt className="text-charcoal/60">{a}</dt><dd>{b}</dd></div>)}</dl>
+ <Btn to={`/booking?room=${r.id}`} className="w-full text-center mt-6">Book this room</Btn></aside></div></Sec>
+ <div className="bg-beige"><Sec><Title t="Related rooms"/><div className="grid md:grid-cols-3 gap-6">{ROOMS.filter(x=>x.id!==r.id).slice(0,3).map(x=><Link key={x.id} to={`/rooms/${x.id}`} className="bg-white block"><img src={x.img} alt={x.name} loading="lazy" className="aspect-[4/3] object-cover w-full"/><div className="p-5"><p className="font-serif text-2xl">{x.name}</p><p className="text-sm text-charcoal/60">{inr(x.price)} / night</p></div></Link>)}</div></Sec></div></main>}

@@ -1,0 +1,5 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{background:#F8F6F1;color:#222;font-family:Inter,sans-serif;font-weight:300}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:500}
+.field{width:100%;border:1px solid #d8cfbf;background:#fff;padding:.7rem .9rem;font-size:.9rem;outline:none}.field:focus{border-color:#B89B62}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

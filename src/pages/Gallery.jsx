@@ -1,0 +1,10 @@
+import {useState,useEffect} from 'react';import {X,ChevronLeft,ChevronRight} from 'lucide-react';import {PageHead,Sec} from '../components/ui';import {GALLERY,I} from '../data/data';
+export default function Gallery(){const cats=['All','Rooms','Exterior','Dining','Pool','Events'];const [c,setC]=useState('All');const [o,setO]=useState(null);
+ const list=GALLERY.filter(g=>c==='All'||g.cat===c);
+ useEffect(()=>{if(o===null)return;const k=e=>{if(e.key==='Escape')setO(null);if(e.key==='ArrowRight')setO(x=>(x+1)%list.length);if(e.key==='ArrowLeft')setO(x=>(x+list.length-1)%list.length)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[o,list.length]);
+ return <main><PageHead title="Gallery" img={I.pool}/><Sec><div className="flex flex-wrap gap-3 mb-10">{cats.map(k=><button key={k} onClick={()=>{setC(k);setO(null)}} className={`px-4 py-2 text-sm border ${c===k?'bg-charcoal text-white border-charcoal':'border-beige bg-white'}`}>{k}</button>)}</div>
+ {list.length?<div className="columns-2 md:columns-3 gap-4">{list.map((g,i)=><button key={g.img+i} onClick={()=>setO(i)} className="block mb-4 w-full overflow-hidden group"><img src={g.img} alt={g.cat} loading="lazy" className="w-full group-hover:scale-105 transition duration-700"/></button>)}</div>:<p>No images in this category yet.</p>}</Sec>
+ {o!==null&&<div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={()=>setO(null)} role="dialog"><button aria-label="Close" className="absolute top-5 right-5 text-white"><X/></button>
+ <button aria-label="Previous" className="absolute left-4 text-white" onClick={e=>{e.stopPropagation();setO((o+list.length-1)%list.length)}}><ChevronLeft size={36}/></button>
+ <img src={list[o].img} alt={list[o].cat} className="max-h-[88vh] max-w-full object-contain" onClick={e=>e.stopPropagation()}/>
+ <button aria-label="Next" className="absolute right-4 text-white" onClick={e=>{e.stopPropagation();setO((o+1)%list.length)}}><ChevronRight size={36}/></button></div>}</main>}
